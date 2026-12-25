@@ -1,0 +1,32 @@
+workflows:
+  ios-release:
+    name: Art of War iOS release
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: YOUR_APP_STORE_CONNECT_API_KEY
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.yourcompany.artofwardailywisdom
+      vars:
+        XCODE_PROJECT: ArtOfWar.xcodeproj
+        XCODE_SCHEME: ArtOfWar
+        BUNDLE_ID: com.yourcompany.artofwardailywisdom
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Resolve signing
+        script: xcode-project use-profiles
+      - name: Build archive
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
